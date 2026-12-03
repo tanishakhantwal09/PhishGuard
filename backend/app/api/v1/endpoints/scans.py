@@ -97,3 +97,13 @@ def get_scans(
         return scan_service.get_scan_history(db, skip=skip, limit=limit)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Could not retrieve scan history: {str(e)}")
+
+@router.delete("/scans")
+def clear_scans(
+    db: Session = Depends(get_db),
+    scan_service: ScanService = Depends(get_scan_service)
+):
+    try:
+        return {"deleted": scan_service.clear_history(db)}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Could not clear scan history: {str(e)}")

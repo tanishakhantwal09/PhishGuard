@@ -12,6 +12,7 @@ import {
   Mic,
   AlertTriangle,
   RefreshCw,
+  Trash2,
   XCircle,
   Loader2,
   Activity,
@@ -41,6 +42,16 @@ export default function SOCDashboard() {
       console.warn('Scan history unavailable:', err.message);
     } finally {
       setHistoryLoading(false);
+    }
+  };
+
+  const clearHistory = async () => {
+    if (!window.confirm('Delete all scan history? This cannot be undone.')) return;
+    try {
+      await axios.delete(`${API_BASE}/scans`);
+      await fetchHistory();
+    } catch (err: any) {
+      setError(`Could not clear scan history: ${err.response?.data?.detail || err.message}`);
     }
   };
 
@@ -479,6 +490,7 @@ export default function SOCDashboard() {
               <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider font-mono flex items-center gap-2">
                 <Activity className="w-4 h-4 text-cyan-400" /> Recent SOC Feed
               </h3>
+              <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={fetchHistory}
@@ -489,6 +501,17 @@ export default function SOCDashboard() {
                 <RefreshCw className={`w-3.5 h-3.5 ${historyLoading ? 'animate-spin text-cyan-400' : ''}`} />
                 <span className="text-[11px]">Refresh</span>
               </button>
+              <button
+                type="button"
+                onClick={clearHistory}
+                disabled={historyLoading}
+                className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-cyan-400 transition-colors p-1"
+                title="Clear scan history"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span className="text-[11px]">Clear</span>
+              </button>
+              </div>
             </div>
 
             <div className="overflow-x-auto">

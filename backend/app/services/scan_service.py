@@ -152,3 +152,12 @@ class ScanService:
 
     def get_scan_history(self, db: Session, skip: int = 0, limit: int = 20):
         return db.query(ScanRecord).order_by(ScanRecord.created_at.desc()).offset(skip).limit(limit).all()
+
+    def clear_history(self, db: Session) -> int:
+        try:
+            deleted = db.query(ScanRecord).delete(synchronize_session=False)
+            db.commit()
+            return deleted
+        except Exception:
+            db.rollback()
+            raise
