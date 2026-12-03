@@ -1,0 +1,12 @@
+.git
+.gitignore
+.history
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.env
+.venv
+frontend/node_modules
+frontend/.next
+frontend/.git
