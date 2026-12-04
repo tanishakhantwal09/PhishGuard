@@ -1,9 +1,27 @@
-from pydantic import BaseModel, Field, field_serializer
+from pydantic import BaseModel, Field, field_serializer, field_validator
 from typing import Optional, Dict, Any
 from datetime import datetime, timezone
+from urllib.parse import urlparse
 
 class URLScanRequest(BaseModel):
-    url: str = Field(..., min_length=4, example="https://google.com")
+    url: str = Field(..., min_length=4, max_length=2048, example="https://google.com")
+
+    @field_validator("url")
+    @classmethod
+    def validate_url(cls, value: str) -> str:
+        url = value.strip()
+        error = "Enter a valid URL, e.g. example.com"
+        if " " in url:
+            raise ValueError(error)
+        # Add a scheme only for checking, so urlparse can find the hostname
+        to_check = url if url.lower().startswith(("http://", "https://")) else "http://" + url
+        try:
+            hostname = urlparse(to_check).hostname
+        except ValueError:
+            raise ValueError(error)
+        if not hostname or "." not in hostname:
+            raise ValueError(error)
+        return url
 
 class TextScanRequest(BaseModel):
     text: str = Field(..., min_length=3, example="URGENT! Your account has been locked. Verify here: ...")
